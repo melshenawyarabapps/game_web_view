@@ -13,7 +13,7 @@ dependencies:
     sdk: flutter
   web: ^1.0.0
   webview_flutter_platform_interface:
-    path: ../../webview_flutter_platform_interface
+    git: https://github.com/arab-apps/game_web_view/blob/master/webview_flutter_platform_interface
 
   webview_flutter_web:
     # When depending on this package from a real application you should use:
