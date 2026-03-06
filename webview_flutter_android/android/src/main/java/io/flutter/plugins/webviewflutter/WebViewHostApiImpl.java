@@ -473,6 +473,17 @@ class NativeBridge {
   }
 
   @JavascriptInterface
+    public void sendGameAction(String params) {
+    Handler mainHandler = new Handler(Looper.getMainLooper());
+    mainHandler.post(new Runnable() {
+      @Override
+      public void run() {
+        WebViewFlutterPlugin.bsEventChannel.sendEvent(params);
+      }
+    });
+ }
+
+  @JavascriptInterface
   public void gameLoaded(String msg) {
     Handler mainHandler = new Handler(Looper.getMainLooper());
     mainHandler.post(new Runnable() {
