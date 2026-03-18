@@ -134,6 +134,19 @@
   if (nativeBridge != nil) {
     [nativeBridge registerHandlersOnContentController:configuration.userContentController];
   }
+
+  // Apply game SDK required WKWebView configuration
+#if TARGET_OS_IOS
+  configuration.allowsInlineMediaPlayback = YES;
+#endif
+  configuration.mediaTypesRequiringUserActionForPlayback = WKAudiovisualMediaTypeNone;
+  configuration.preferences.javaScriptCanOpenWindowsAutomatically = YES;
+  // allowUniversalAccessFromFileURLs is needed for some game SDKs loading local resources
+  @try {
+    [configuration setValue:@YES forKey:@"allowUniversalAccessFromFileURLs"];
+  } @catch (NSException *exception) {
+    NSLog(@"FWFNativeBridge: Could not set allowUniversalAccessFromFileURLs: %@", exception);
+  }
 }
 
 - (void)loadRequestForWebViewWithIdentifier:(NSInteger)identifier

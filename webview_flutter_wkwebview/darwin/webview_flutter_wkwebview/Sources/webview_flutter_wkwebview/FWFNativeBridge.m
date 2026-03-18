@@ -60,6 +60,62 @@ NSString *const kBSGameLoaded = @"gameLoaded";
   [controller addScriptMessageHandler:self name:kBSGameRecharge];
   [controller addScriptMessageHandler:self name:kBSSendGameAction];
   [controller addScriptMessageHandler:self name:kBSGameLoaded];
+
+  // Inject JavaScript wrapper functions so the game can call these as regular
+  // functions: getConfig(msg), destroy(msg), etc. AND also as NativeBridge.getConfig(msg)
+  // The game SDK may call them in different ways depending on its platform detection.
+  NSString *wrapperScript = @""
+    "// Create direct function wrappers for WKScriptMessageHandler bridge\n"
+    "window.getConfig = function(msg) {\n"
+    "  if (typeof msg === 'string') {\n"
+    "    window.webkit.messageHandlers.getConfig.postMessage(msg);\n"
+    "  } else {\n"
+    "    window.webkit.messageHandlers.getConfig.postMessage(JSON.stringify(msg));\n"
+    "  }\n"
+    "};\n"
+    "window.destroy = function(msg) {\n"
+    "  if (typeof msg === 'string') {\n"
+    "    window.webkit.messageHandlers.destroy.postMessage(msg);\n"
+    "  } else {\n"
+    "    window.webkit.messageHandlers.destroy.postMessage(JSON.stringify(msg));\n"
+    "  }\n"
+    "};\n"
+    "window.gameRecharge = function(msg) {\n"
+    "  if (typeof msg === 'string') {\n"
+    "    window.webkit.messageHandlers.gameRecharge.postMessage(msg);\n"
+    "  } else {\n"
+    "    window.webkit.messageHandlers.gameRecharge.postMessage(JSON.stringify(msg));\n"
+    "  }\n"
+    "};\n"
+    "window.sendGameAction = function(msg) {\n"
+    "  if (typeof msg === 'string') {\n"
+    "    window.webkit.messageHandlers.sendGameAction.postMessage(msg);\n"
+    "  } else {\n"
+    "    window.webkit.messageHandlers.sendGameAction.postMessage(JSON.stringify(msg));\n"
+    "  }\n"
+    "};\n"
+    "window.gameLoaded = function(msg) {\n"
+    "  if (typeof msg === 'string') {\n"
+    "    window.webkit.messageHandlers.gameLoaded.postMessage(msg);\n"
+    "  } else {\n"
+    "    window.webkit.messageHandlers.gameLoaded.postMessage(JSON.stringify(msg));\n"
+    "  }\n"
+    "};\n"
+    "// Also create NativeBridge object (matching Android interface name)\n"
+    "window.NativeBridge = {\n"
+    "  getConfig: window.getConfig,\n"
+    "  destroy: window.destroy,\n"
+    "  gameRecharge: window.gameRecharge,\n"
+    "  sendGameAction: window.sendGameAction,\n"
+    "  gameLoaded: window.gameLoaded\n"
+    "};\n"
+    "console.log('FWFNativeBridge: JS wrappers injected successfully');\n";
+
+  WKUserScript *userScript = [[WKUserScript alloc]
+      initWithSource:wrapperScript
+       injectionTime:WKUserScriptInjectionTimeAtDocumentStart
+    forMainFrameOnly:NO];
+  [controller addUserScript:userScript];
 }
 
 - (void)removeHandlersFromContentController:(WKUserContentController *)controller {
