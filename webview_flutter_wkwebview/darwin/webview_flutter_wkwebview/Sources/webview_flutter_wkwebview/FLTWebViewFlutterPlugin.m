@@ -20,6 +20,8 @@
 #import "./include/webview_flutter_wkwebview/FWFWebViewConfigurationHostApi.h"
 #import "./include/webview_flutter_wkwebview/FWFWebViewHostApi.h"
 #import "./include/webview_flutter_wkwebview/FWFWebsiteDataStoreHostApi.h"
+#import "./include/webview_flutter_wkwebview/BSEventChannel.h"
+#import "./include/webview_flutter_wkwebview/FWFNativeBridge.h"
 
 @interface FWFWebViewFactory : NSObject <FlutterPlatformViewFactory>
 @property(nonatomic, weak) FWFInstanceManager *instanceManager;
@@ -69,7 +71,18 @@
 
 @end
 
+static BSEventChannel *_bsEventChannel = nil;
+static FWFNativeBridge *_nativeBridge = nil;
+
 @implementation FLTWebViewFlutterPlugin
+
++ (BSEventChannel *)bsEventChannel {
+  return _bsEventChannel;
+}
+
++ (FWFNativeBridge *)nativeBridge {
+  return _nativeBridge;
+}
 
 + (void)registerWithRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar {
   FWFInstanceManager *instanceManager =
@@ -139,11 +152,20 @@
   FWFWebViewFactory *webviewFactory = [[FWFWebViewFactory alloc] initWithManager:instanceManager];
   [registrar registerViewFactory:webviewFactory withId:@"plugins.flutter.io/webview"];
 
+  // Register BSEventChannel for game bridge communication
+  _bsEventChannel = [BSEventChannel registerWithRegistrar:registrar];
+  _nativeBridge = [[FWFNativeBridge alloc] initWithEventChannel:_bsEventChannel];
+
   // InstanceManager is published so that a strong reference is maintained.
   [registrar publish:instanceManager];
 }
 
 - (void)detachFromEngineForRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar {
+  if (BSEventChannel.channel != nil) {
+    [BSEventChannel.channel setStreamHandler:nil];
+  }
+  _bsEventChannel = nil;
+  _nativeBridge = nil;
   [registrar publish:[NSNull null]];
 }
 @end

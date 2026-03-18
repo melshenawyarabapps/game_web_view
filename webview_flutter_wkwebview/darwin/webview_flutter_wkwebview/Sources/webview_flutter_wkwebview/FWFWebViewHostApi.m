@@ -4,6 +4,8 @@
 
 #import "./include/webview_flutter_wkwebview/FWFWebViewHostApi.h"
 #import "./include/webview_flutter_wkwebview/FWFDataConverters.h"
+#import "./include/webview_flutter_wkwebview/FLTWebViewFlutterPlugin.h"
+#import "./include/webview_flutter_wkwebview/FWFNativeBridge.h"
 
 @implementation FWFAssetManager
 - (NSString *)lookupKeyForAsset:(NSString *)asset {
@@ -126,6 +128,12 @@
                                           binaryMessenger:self.binaryMessenger
                                           instanceManager:self.instanceManager];
   [self.instanceManager addDartCreatedInstance:webView withIdentifier:identifier];
+
+  // Register game bridge script message handlers (baishun)
+  FWFNativeBridge *nativeBridge = [FLTWebViewFlutterPlugin nativeBridge];
+  if (nativeBridge != nil) {
+    [nativeBridge registerHandlersOnContentController:configuration.userContentController];
+  }
 }
 
 - (void)loadRequestForWebViewWithIdentifier:(NSInteger)identifier

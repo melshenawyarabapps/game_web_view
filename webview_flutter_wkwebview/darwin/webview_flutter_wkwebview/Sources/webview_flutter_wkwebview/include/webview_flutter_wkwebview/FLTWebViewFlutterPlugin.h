@@ -10,9 +10,14 @@
 #import <Flutter/Flutter.h>
 #endif
 
+@class BSEventChannel;
+@class FWFNativeBridge;
+
 NS_ASSUME_NONNULL_BEGIN
 
 @interface FLTWebViewFlutterPlugin : NSObject <FlutterPlugin>
++ (BSEventChannel *)bsEventChannel;
++ (FWFNativeBridge *)nativeBridge;
 @end
 
 NS_ASSUME_NONNULL_END

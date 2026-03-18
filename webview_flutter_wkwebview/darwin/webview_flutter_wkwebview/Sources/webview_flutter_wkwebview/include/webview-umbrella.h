@@ -25,3 +25,5 @@
 #import <webview_flutter_wkwebview/FWFWebViewFlutterWKWebViewExternalAPI.h>
 #import <webview_flutter_wkwebview/FWFWebViewHostApi.h>
 #import <webview_flutter_wkwebview/FWFWebsiteDataStoreHostApi.h>
+#import <webview_flutter_wkwebview/BSEventChannel.h>
+#import <webview_flutter_wkwebview/FWFNativeBridge.h>
